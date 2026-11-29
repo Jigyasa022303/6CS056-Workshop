@@ -1,45 +1,44 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Student Details</title>
-</head>
-<body>
 
-    <h1>Student Details</h1>
+@extends('layouts.app')
 
-    @if(session('success'))
-        <p>
-            {{ session('success') }}
-        </p>
-    @endif
+@section('title', 'Student Details')
 
-    <p><strong>ID:</strong> {{ $student->id }}</p>
+@section('content')
 
-    <p><strong>Name:</strong> {{ $student->name }}</p>
+<h2>Student Details</h2>
 
-    <p><strong>Email:</strong> {{ $student->email }}</p>
+<p><strong>ID:</strong> {{ $student->id }}</p>
 
-    <p><strong>Phone:</strong> {{ $student->phone }}</p>
+<p><strong>Name:</strong> {{ $student->name }}</p>
 
-    <p><strong>Address:</strong>
-        {{ $student->address ?? 'Not provided' }}
-    </p>
+<p><strong>Email:</strong> {{ $student->email }}</p>
 
-    <p><strong>Date of Birth:</strong>
-        {{ $student->date_of_birth ?? 'Not provided' }}
-    </p>
+<p><strong>Phone:</strong> {{ $student->phone }}</p>
 
-    <br>
+<p><strong>Address:</strong>
+    {{ $student->address ?? 'Not provided' }}
+</p>
 
-    <a href="/students/{{ $student->id }}/edit">
-        Edit Student
-    </a>
+<p><strong>Date of Birth:</strong>
+    {{ $student->date_of_birth
+        ? $student->date_of_birth->format('Y-m-d')
+        : 'Not provided' }}
+</p>
 
-    <br><br>
+<p><strong>Age:</strong>
+    {{ $student->age ?? 'Not available' }}
+</p>
 
-    <a href="/students">
-        Back to Students
-    </a>
+<br>
 
-</body>
-</html>
+<a href="{{ route('students.edit', $student) }}">
+    Edit Student
+</a>
+
+<br><br>
+
+<a href="{{ route('students.index') }}">
+    Back to Students
+</a>
+
+@endsection
