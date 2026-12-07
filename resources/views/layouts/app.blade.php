@@ -41,11 +41,13 @@
 </head>
 <body>
     <div class="container">
-        <h1>Student Management System</h1>
+    <h1>Student Management System</h1>
 
-        @include('partials.messages')
+    @include('partials.navbar')
 
-        @yield('content')
-    </div>
+    @include('partials.messages')
+
+    @yield('content')
+</div>
 </body>
 </html>
