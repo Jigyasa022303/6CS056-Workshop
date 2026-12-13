@@ -12,18 +12,27 @@ class CourseController extends Controller
 {
     // Display courses
     public function index(Request $request)
-    {
-        if ($request->user()->role === 'admin') {
-            // Admin can see all courses
-            $courses = Course::latest()->get();
-        } else {
-            // Normal users can see only their own courses
-            $courses = $request->user()->courses()->latest()->get();
-        }
-
-        return view('course.list', compact('courses'));
+{
+    if ($request->user()->role === 'admin') {
+        $query = Course::query();
+    } else {
+        $query = $request->user()->courses();
     }
 
+    // Search courses by name
+    if ($request->has('search') && $request->search !== '') {
+        $query->where('name', 'LIKE', '%' . $request->search . '%');
+    }
+
+    $courses = $query->latest()->get();
+
+    // Return JSON for Fetch API requests
+    if ($request->expectsJson()) {
+        return response()->json($courses);
+    }
+
+    return view('course.list', compact('courses'));
+}
     // Show create form
     public function create()
     {

@@ -5,30 +5,50 @@ namespace App\Http\Controllers;
 use App\Models\Student;
 use App\Http\Requests\StoreStudentRequest;
 use App\Http\Requests\UpdateStudentRequest;
+use Illuminate\Http\Request;
 
 class StudentController extends Controller
 {
-    public function index()
-    {
-        $students = Student::all();
+    public function index(Request $request)
+{
+    $query = Student::query();
 
-        return view('student.list', compact('students'));
+    // Search students by name
+    if ($request->has('search') && $request->search !== '') {
+        $query->where('name', 'LIKE', '%' . $request->search . '%');
     }
 
-    public function create()
-    {
-        return view('student.create');
+    // Paginate students (5 per page)
+    $students = $query->latest()->paginate(5);
+
+    // Return JSON for Fetch API
+    if ($request->expectsJson()) {
+        return response()->json([
+            'data' => $students->items(),
+            'current_page' => $students->currentPage(),
+            'last_page' => $students->lastPage(),
+            'total' => $students->total()
+        ]);
     }
 
-    public function store(StoreStudentRequest $request)
-    {
-        $validated = $request->validated();
+    return view('student.list', compact('students'));
+}
+// Show create student form
+public function create()
+{
+    return view('student.create');
+}
 
-        Student::create($validated);
+// Store a new student
+public function store(StoreStudentRequest $request)
+{
+    $validated = $request->validated();
 
-        return redirect()->route('students.index')
-            ->with('success', 'Student created successfully!');
-    }
+    Student::create($validated);
+
+    return redirect()->route('students.index')
+        ->with('success', 'Student created successfully!');
+}
 
     public function show(Student $student)
     {
