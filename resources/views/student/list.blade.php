@@ -1,74 +1,190 @@
 
 @extends('layouts.app')
 
-@section('title', 'Students List')
+@section('title', 'Students | Student Management System')
 
 @section('content')
 
-<h2>Students List</h2>
+<div class="space-y-8">
 
-<a href="{{ route('students.create') }}">Create New Student</a>
+    <!-- Page Heading -->
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <p class="text-sm font-semibold uppercase tracking-wider text-blue-600">
+                Student Administration
+            </p>
 
-<br><br>
+            <h2 class="mt-1 text-3xl font-bold tracking-tight text-slate-900">
+                Students
+            </h2>
 
-<!-- Student Search -->
-<input
-    type="text"
-    id="studentSearch"
-    placeholder="Search students by name..."
->
+            <p class="mt-2 text-sm text-slate-500">
+                Manage student profiles, contact information and records.
+            </p>
+        </div>
 
-<p id="searchStatus"></p>
+        <a href="{{ route('students.create') }}"
+           class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
+            <span class="text-lg">+</span>
+            Add New Student
+        </a>
+    </div>
 
-<!-- Student Results -->
-<div id="studentResults">
+    <!-- Student Records Card -->
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
 
-    @forelse($students as $student)
+        <!-- Search Header -->
+        <div class="border-b border-slate-200 px-6 py-5">
 
-        <hr>
+            <div>
+                <h3 class="text-lg font-bold text-slate-900">
+                    Student Records
+                </h3>
 
-        <h3>{{ $student->name }}</h3>
+                <p class="mt-1 text-sm text-slate-500">
+                    Search and manage all registered students.
+                </p>
+            </div>
 
-        <p>Email: {{ $student->email }}</p>
-        <p>Phone: {{ $student->phone }}</p>
+            <div class="mt-5 max-w-lg">
+                <label for="studentSearch" class="mb-2 block text-sm font-semibold text-slate-700">
+                    Search Students
+                </label>
 
-        <a href="{{ route('students.show', $student) }}">View</a> |
+                <input
+                    type="text"
+                    id="studentSearch"
+                    placeholder="Search by student name..."
+                    class="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
+                >
+            </div>
 
-        <a href="{{ route('students.edit', $student) }}">Edit</a> |
+            <p id="searchStatus" class="mt-3 text-xs text-slate-500" aria-live="polite"></p>
 
-        <form action="{{ route('students.destroy', $student) }}"
-              method="POST" style="display:inline;">
-            @csrf
-            @method('DELETE')
+        </div>
 
-            <button type="submit"
-                onclick="return confirm('Are you sure?')">
-                Delete
-            </button>
-        </form>
+        <!-- Student Table -->
+        <div class="overflow-x-auto">
 
-        <br><br>
+            <table class="w-full text-left text-sm">
 
-    @empty
-        <p>No students found.</p>
+                <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th class="px-6 py-4 font-semibold">Student</th>
+                        <th class="px-6 py-4 font-semibold">Email Address</th>
+                        <th class="px-6 py-4 font-semibold">Phone Number</th>
+                        <th class="px-6 py-4 text-center font-semibold">Actions</th>
+                    </tr>
+                </thead>
 
-    @endforelse
+                <tbody id="studentResults" class="divide-y divide-slate-100">
 
-</div>
+                    @forelse($students as $student)
 
-<!-- Pagination Controls -->
-<div id="paginationControls">
+                        <tr class="transition hover:bg-slate-50">
 
-    <button id="previousButton" disabled>Previous</button>
+                            <td class="whitespace-nowrap px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
+                                        {{ strtoupper(substr($student->name, 0, 1)) }}
+                                    </div>
 
-    <span id="pageInfo">
-        Page {{ $students->currentPage() }} of {{ $students->lastPage() }}
-    </span>
+                                    <span class="font-semibold text-slate-800">
+                                        {{ $student->name }}
+                                    </span>
+                                </div>
+                            </td>
 
-    <button id="nextButton"
-        {{ $students->hasMorePages() ? '' : 'disabled' }}>
-        Next
-    </button>
+                            <td class="whitespace-nowrap px-6 py-4 text-slate-600">
+                                {{ $student->email }}
+                            </td>
+
+                            <td class="whitespace-nowrap px-6 py-4 text-slate-600">
+                                {{ $student->phone ?: '—' }}
+                            </td>
+
+                            <td class="whitespace-nowrap px-6 py-4">
+                                <div class="flex items-center justify-center gap-2">
+
+                                    <a href="{{ route('students.show', $student) }}"
+                                       class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100">
+                                        View
+                                    </a>
+
+                                    <a href="{{ route('students.edit', $student) }}"
+                                       class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100">
+                                        Edit
+                                    </a>
+
+                                    <form action="{{ route('students.destroy', $student) }}"
+                                          method="POST"
+                                          onsubmit="return confirm('Are you sure you want to delete this student?')">
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button type="submit"
+                                                class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100">
+                                            Delete
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="4" class="px-6 py-14 text-center">
+                                <div class="text-4xl">👨‍🎓</div>
+
+                                <p class="mt-3 font-semibold text-slate-800">
+                                    No students found
+                                </p>
+
+                                <p class="mt-1 text-sm text-slate-500">
+                                    Add a new student to get started.
+                                </p>
+                            </td>
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex flex-col gap-4 border-t border-slate-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+
+            <span id="pageInfo" class="text-sm text-slate-500">
+                Page {{ $students->currentPage() }} of {{ $students->lastPage() }}
+            </span>
+
+            <div class="flex items-center gap-2">
+
+                <button
+                    id="previousButton"
+                    disabled
+                    class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40">
+                    Previous
+                </button>
+
+                <button
+                    id="nextButton"
+                    {{ $students->hasMorePages() ? '' : 'disabled' }}
+                    class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40">
+                    Next
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
 
 </div>
 
@@ -87,18 +203,15 @@ document.addEventListener('DOMContentLoaded', function () {
     let debounceTimer;
     let controller;
 
-    // Laravel URLs and CSRF token
     const studentsUrl = @json(route('students.index'));
     const showUrl = @json(route('students.show', ['student' => '__ID__']));
     const editUrl = @json(route('students.edit', ['student' => '__ID__']));
+    const deleteUrl = @json(route('students.destroy', ['student' => '__ID__']));
     const csrfToken = @json(csrf_token());
 
-    // Load students using Fetch API
     function loadStudents(page = 1) {
 
-        if (controller) {
-            controller.abort();
-        }
+        if (controller) controller.abort();
 
         controller = new AbortController();
 
@@ -110,16 +223,11 @@ document.addEventListener('DOMContentLoaded', function () {
         searchStatus.textContent = 'Loading students...';
 
         fetch(`${studentsUrl}?${params.toString()}`, {
-            headers: {
-                'Accept': 'application/json'
-            },
+            headers: { 'Accept': 'application/json' },
             signal: controller.signal
         })
         .then(response => {
-            if (!response.ok) {
-                throw new Error('Server error: ' + response.status);
-            }
-
+            if (!response.ok) throw new Error('Server error');
             return response.json();
         })
         .then(result => {
@@ -130,36 +238,94 @@ document.addEventListener('DOMContentLoaded', function () {
             studentResults.innerHTML = '';
 
             if (result.data.length === 0) {
-                studentResults.textContent = 'No students found.';
+
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+
+                cell.colSpan = 4;
+                cell.className = 'px-6 py-14 text-center text-slate-500';
+                cell.textContent = 'No students found.';
+
+                row.appendChild(cell);
+                studentResults.appendChild(row);
             }
 
             result.data.forEach(student => {
 
-                const div = document.createElement('div');
+                const row = document.createElement('tr');
+                row.className = 'transition hover:bg-slate-50';
 
-                const heading = document.createElement('h3');
-                heading.textContent = student.name;
+                function createCell(value, classes) {
+                    const cell = document.createElement('td');
+                    cell.className = classes;
+                    cell.textContent = value || '—';
+                    return cell;
+                }
 
-                const email = document.createElement('p');
-                email.textContent = 'Email: ' + (student.email || '');
+                const nameCell = document.createElement('td');
+                nameCell.className = 'whitespace-nowrap px-6 py-4';
 
-                const phone = document.createElement('p');
-                phone.textContent = 'Phone: ' + (student.phone || '');
+                const nameWrapper = document.createElement('div');
+                nameWrapper.className = 'flex items-center gap-3';
 
-                const showLink = document.createElement('a');
-                showLink.href = showUrl.replace('__ID__', student.id);
-                showLink.textContent = 'View';
+                const avatar = document.createElement('div');
+                avatar.className = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700';
+                avatar.textContent = student.name ? student.name.charAt(0).toUpperCase() : '?';
 
-                const editLink = document.createElement('a');
-                editLink.href = editUrl.replace('__ID__', student.id);
-                editLink.textContent = 'Edit';
+                const name = document.createElement('span');
+                name.className = 'font-semibold text-slate-800';
+                name.textContent = student.name;
 
-                const separator = document.createTextNode(' | ');
+                nameWrapper.append(avatar, name);
+                nameCell.appendChild(nameWrapper);
 
-                const deleteForm = document.createElement('form');
-                deleteForm.method = 'POST';
-                deleteForm.action = showUrl.replace('__ID__', student.id);
-                deleteForm.style.display = 'inline';
+                row.appendChild(nameCell);
+
+                row.appendChild(createCell(
+                    student.email,
+                    'whitespace-nowrap px-6 py-4 text-slate-600'
+                ));
+
+                row.appendChild(createCell(
+                    student.phone,
+                    'whitespace-nowrap px-6 py-4 text-slate-600'
+                ));
+
+                const actionCell = document.createElement('td');
+                actionCell.className = 'whitespace-nowrap px-6 py-4';
+
+                const actions = document.createElement('div');
+                actions.className = 'flex items-center justify-center gap-2';
+
+                function createLink(label, url, classes) {
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.textContent = label;
+                    link.className = classes;
+                    return link;
+                }
+
+                actions.appendChild(createLink(
+                    'View',
+                    showUrl.replace('__ID__', student.id),
+                    'rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100'
+                ));
+
+                actions.appendChild(createLink(
+                    'Edit',
+                    editUrl.replace('__ID__', student.id),
+                    'rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100'
+                ));
+
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = deleteUrl.replace('__ID__', student.id);
+
+                form.addEventListener('submit', event => {
+                    if (!confirm('Are you sure you want to delete this student?')) {
+                        event.preventDefault();
+                    }
+                });
 
                 const token = document.createElement('input');
                 token.type = 'hidden';
@@ -174,77 +340,48 @@ document.addEventListener('DOMContentLoaded', function () {
                 const deleteButton = document.createElement('button');
                 deleteButton.type = 'submit';
                 deleteButton.textContent = 'Delete';
+                deleteButton.className = 'rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-100';
 
-                deleteButton.addEventListener('click', function (event) {
-                    if (!confirm('Are you sure?')) {
-                        event.preventDefault();
-                    }
-                });
+                form.append(token, method, deleteButton);
 
-                deleteForm.appendChild(token);
-                deleteForm.appendChild(method);
-                deleteForm.appendChild(deleteButton);
+                actions.append(form);
+                actionCell.appendChild(actions);
+                row.appendChild(actionCell);
 
-                div.appendChild(document.createElement('hr'));
-                div.appendChild(heading);
-                div.appendChild(email);
-                div.appendChild(phone);
-                div.appendChild(showLink);
-                div.appendChild(separator);
-                div.appendChild(editLink);
-                div.appendChild(document.createTextNode(' | '));
-                div.appendChild(deleteForm);
-
-                studentResults.appendChild(div);
+                studentResults.appendChild(row);
             });
 
-            pageInfo.textContent =
-                `Page ${currentPage} of ${lastPage}`;
+            pageInfo.textContent = `Page ${currentPage} of ${lastPage}`;
 
             previousButton.disabled = currentPage <= 1;
             nextButton.disabled = currentPage >= lastPage;
 
-            searchStatus.textContent =
-                `Total students found: ${result.total}`;
+            searchStatus.textContent = `Total students found: ${result.total}`;
         })
         .catch(error => {
 
-            if (error.name === 'AbortError') {
-                return;
-            }
+            if (error.name === 'AbortError') return;
 
             console.error(error);
-            searchStatus.textContent =
-                'Unable to load students. Please try again.';
+            searchStatus.textContent = 'Unable to load students. Please try again.';
+
         });
     }
 
-    // Debouncing: wait 500ms after typing
     searchInput.addEventListener('input', function () {
-
         clearTimeout(debounceTimer);
 
-        if (controller) {
-            controller.abort();
-        }
+        if (controller) controller.abort();
 
-        debounceTimer = setTimeout(function () {
-            loadStudents(1);
-        }, 500);
+        debounceTimer = setTimeout(() => loadStudents(1), 500);
     });
 
-    // Previous page
     previousButton.addEventListener('click', function () {
-        if (currentPage > 1) {
-            loadStudents(currentPage - 1);
-        }
+        if (currentPage > 1) loadStudents(currentPage - 1);
     });
 
-    // Next page
     nextButton.addEventListener('click', function () {
-        if (currentPage < lastPage) {
-            loadStudents(currentPage + 1);
-        }
+        if (currentPage < lastPage) loadStudents(currentPage + 1);
     });
 
 });
