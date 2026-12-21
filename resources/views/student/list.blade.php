@@ -19,15 +19,17 @@
             </h2>
 
             <p class="mt-2 text-sm text-slate-500">
-                Manage student profiles, contact information and records.
+                View student profiles, contact information and records.
             </p>
         </div>
 
-        <a href="{{ route('students.create') }}"
-           class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
-            <span class="text-lg">+</span>
-            Add New Student
-        </a>
+        @if(auth()->user()->role === 'admin')
+            <a href="{{ route('students.create') }}"
+               class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
+                <span class="text-lg">+</span>
+                Add New Student
+            </a>
+        @endif
     </div>
 
     <!-- Student Records Card -->
@@ -42,7 +44,7 @@
                 </h3>
 
                 <p class="mt-1 text-sm text-slate-500">
-                    Search and manage all registered students.
+                    Search and view registered students.
                 </p>
             </div>
 
@@ -106,27 +108,33 @@
                             <td class="whitespace-nowrap px-6 py-4">
                                 <div class="flex items-center justify-center gap-2">
 
+                                    <!-- Both users can view -->
                                     <a href="{{ route('students.show', $student) }}"
                                        class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100">
                                         View
                                     </a>
 
-                                    <a href="{{ route('students.edit', $student) }}"
-                                       class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100">
-                                        Edit
-                                    </a>
+                                    <!-- Only admin can edit and delete -->
+                                    @if(auth()->user()->role === 'admin')
 
-                                    <form action="{{ route('students.destroy', $student) }}"
-                                          method="POST"
-                                          onsubmit="return confirm('Are you sure you want to delete this student?')">
-                                        @csrf
-                                        @method('DELETE')
+                                        <a href="{{ route('students.edit', $student) }}"
+                                           class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100">
+                                            Edit
+                                        </a>
 
-                                        <button type="submit"
-                                                class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100">
-                                            Delete
-                                        </button>
-                                    </form>
+                                        <form action="{{ route('students.destroy', $student) }}"
+                                              method="POST"
+                                              onsubmit="return confirm('Are you sure you want to delete this student?')">
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit"
+                                                    class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100">
+                                                Delete
+                                            </button>
+                                        </form>
+
+                                    @endif
 
                                 </div>
                             </td>
@@ -144,7 +152,11 @@
                                 </p>
 
                                 <p class="mt-1 text-sm text-slate-500">
-                                    Add a new student to get started.
+                                    @if(auth()->user()->role === 'admin')
+                                        Add a new student to get started.
+                                    @else
+                                        No student records are available.
+                                    @endif
                                 </p>
                             </td>
                         </tr>
@@ -197,6 +209,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const previousButton = document.getElementById('previousButton');
     const nextButton = document.getElementById('nextButton');
     const pageInfo = document.getElementById('pageInfo');
+
+    // Get logged-in user's role
+    const isAdmin = @json(auth()->user()->role === 'admin');
 
     let currentPage = 1;
     let lastPage = {{ $students->lastPage() }};
@@ -305,46 +320,52 @@ document.addEventListener('DOMContentLoaded', function () {
                     return link;
                 }
 
+                // Both users can view student details
                 actions.appendChild(createLink(
                     'View',
                     showUrl.replace('__ID__', student.id),
                     'rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100'
                 ));
 
-                actions.appendChild(createLink(
-                    'Edit',
-                    editUrl.replace('__ID__', student.id),
-                    'rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100'
-                ));
+                // Only admins can edit and delete
+                if (isAdmin) {
 
-                const form = document.createElement('form');
-                form.method = 'POST';
-                form.action = deleteUrl.replace('__ID__', student.id);
+                    actions.appendChild(createLink(
+                        'Edit',
+                        editUrl.replace('__ID__', student.id),
+                        'rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100'
+                    ));
 
-                form.addEventListener('submit', event => {
-                    if (!confirm('Are you sure you want to delete this student?')) {
-                        event.preventDefault();
-                    }
-                });
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = deleteUrl.replace('__ID__', student.id);
 
-                const token = document.createElement('input');
-                token.type = 'hidden';
-                token.name = '_token';
-                token.value = csrfToken;
+                    form.addEventListener('submit', event => {
+                        if (!confirm('Are you sure you want to delete this student?')) {
+                            event.preventDefault();
+                        }
+                    });
 
-                const method = document.createElement('input');
-                method.type = 'hidden';
-                method.name = '_method';
-                method.value = 'DELETE';
+                    const token = document.createElement('input');
+                    token.type = 'hidden';
+                    token.name = '_token';
+                    token.value = csrfToken;
 
-                const deleteButton = document.createElement('button');
-                deleteButton.type = 'submit';
-                deleteButton.textContent = 'Delete';
-                deleteButton.className = 'rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-100';
+                    const method = document.createElement('input');
+                    method.type = 'hidden';
+                    method.name = '_method';
+                    method.value = 'DELETE';
 
-                form.append(token, method, deleteButton);
+                    const deleteButton = document.createElement('button');
+                    deleteButton.type = 'submit';
+                    deleteButton.textContent = 'Delete';
+                    deleteButton.className = 'rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-100';
 
-                actions.append(form);
+                    form.append(token, method, deleteButton);
+
+                    actions.append(form);
+                }
+
                 actionCell.appendChild(actions);
                 row.appendChild(actionCell);
 

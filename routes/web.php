@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -14,9 +15,8 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
-// Guest routes: only users who are not logged in
+// Guest routes
 Route::middleware('guest')->group(function () {
-
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
 
@@ -30,18 +30,37 @@ Route::middleware('guest')->group(function () {
         ->name('register.submit');
 });
 
-// Protected routes: only logged-in users
+// Protected routes
 Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 
-    Route::get('/students/create', [StudentController::class, 'create'])
-        ->name('students.create');
+    // Students: both admin and normal users can view
+    Route::get('/students', [StudentController::class, 'index'])
+        ->name('students.index');
 
-    Route::resource('students', StudentController::class)
-        ->except(['create']);
+    Route::get('/students/{student}', [StudentController::class, 'show'])
+        ->name('students.show');
 
+    // Students: only admin can manage
+    Route::middleware('admin')->group(function () {
+        Route::get('/students/create', [StudentController::class, 'create'])
+            ->name('students.create');
+
+        Route::post('/students', [StudentController::class, 'store'])
+            ->name('students.store');
+
+        Route::get('/students/{student}/edit', [StudentController::class, 'edit'])
+            ->name('students.edit');
+
+        Route::put('/students/{student}', [StudentController::class, 'update'])
+            ->name('students.update');
+
+        Route::delete('/students/{student}', [StudentController::class, 'destroy'])
+            ->name('students.destroy');
+    });
+
+    // Courses
     Route::resource('courses', CourseController::class);
 });
-
