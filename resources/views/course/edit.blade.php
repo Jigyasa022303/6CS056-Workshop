@@ -35,137 +35,81 @@
             </p>
         </div>
 
-        <form action="{{ route('courses.update', $course) }}" method="POST" class="space-y-6 p-6">
+        <form action="{{ route('courses.update', $course) }}"
+              method="POST"
+              class="space-y-6 p-6">
+
             @csrf
             @method('PUT')
 
             <!-- Course Name -->
-            <div>
-                <label for="name" class="mb-2 block text-sm font-semibold text-slate-700">
-                    Course Name <span class="text-red-500">*</span>
-                </label>
-
-                <input
-                    type="text"
-                    name="name"
-                    id="name"
-                    value="{{ old('name', $course->name) }}"
-                    required
-                    class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                >
-
-                @error('name')
-                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
+            <x-form-input
+                name="name"
+                label="Course Name"
+                :value="$course->name"
+                required
+            />
 
             <!-- Description -->
-            <div>
-                <label for="description" class="mb-2 block text-sm font-semibold text-slate-700">
-                    Course Description
-                </label>
-
-                <textarea
-                    name="description"
-                    id="description"
-                    rows="4"
-                    class="w-full resize-y rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                >{{ old('description', $course->description) }}</textarea>
-
-                @error('description')
-                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
+            <x-form-textarea
+                name="description"
+                label="Course Description"
+                rows="4"
+                :value="$course->description"
+                placeholder="Write a short description of the course..."
+            />
 
             <!-- Duration and Fee -->
             <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
 
-                <div>
-                    <label for="duration" class="mb-2 block text-sm font-semibold text-slate-700">
-                        Duration (Months) <span class="text-red-500">*</span>
-                    </label>
+                <x-form-input
+                    name="duration"
+                    label="Duration (Months)"
+                    type="number"
+                    :value="$course->duration"
+                    min="1"
+                    required
+                />
 
-                    <input
-                        type="number"
-                        name="duration"
-                        id="duration"
-                        value="{{ old('duration', $course->duration) }}"
-                        min="1"
-                        required
-                        class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                    >
-
-                    @error('duration')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label for="fee" class="mb-2 block text-sm font-semibold text-slate-700">
-                        Course Fee (Rs.) <span class="text-red-500">*</span>
-                    </label>
-
-                    <input
-                        type="number"
-                        name="fee"
-                        id="fee"
-                        value="{{ old('fee', $course->fee) }}"
-                        min="0"
-                        step="0.01"
-                        required
-                        class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                    >
-
-                    @error('fee')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                    @enderror
-                </div>
+                <x-form-input
+                    name="fee"
+                    label="Course Fee (Rs.)"
+                    type="number"
+                    :value="$course->fee"
+                    min="0"
+                    step="0.01"
+                    required
+                />
 
             </div>
 
             <!-- Difficulty and Status -->
             <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
 
-                <div>
-                    <label for="difficulty" class="mb-2 block text-sm font-semibold text-slate-700">
-                        Difficulty Level <span class="text-red-500">*</span>
-                    </label>
+                <x-form-select
+                    name="difficulty"
+                    label="Difficulty Level"
+                    :options="[
+                        'Easy' => 'Easy',
+                        'Medium' => 'Medium',
+                        'Hard' => 'Hard'
+                    ]"
+                    :value="$course->difficulty"
+                    :placeholder="null"
+                    required
+                />
 
-                    <select
-                        name="difficulty"
-                        id="difficulty"
-                        required
-                        class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                    >
-                        <option value="Easy" {{ old('difficulty', $course->difficulty) == 'Easy' ? 'selected' : '' }}>Easy</option>
-                        <option value="Medium" {{ old('difficulty', $course->difficulty) == 'Medium' ? 'selected' : '' }}>Medium</option>
-                        <option value="Hard" {{ old('difficulty', $course->difficulty) == 'Hard' ? 'selected' : '' }}>Hard</option>
-                    </select>
-
-                    @error('difficulty')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label for="is_active" class="mb-2 block text-sm font-semibold text-slate-700">
-                        Course Status <span class="text-red-500">*</span>
-                    </label>
-
-                    <select
-                        name="is_active"
-                        id="is_active"
-                        required
-                        class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                    >
-                        <option value="1" {{ old('is_active', $course->is_active ? '1' : '0') == '1' ? 'selected' : '' }}>Active</option>
-                        <option value="0" {{ old('is_active', $course->is_active ? '1' : '0') == '0' ? 'selected' : '' }}>Inactive</option>
-                    </select>
-
-                    @error('is_active')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                    @enderror
-                </div>
+                <x-form-select
+                    name="is_active"
+                    label="Course Status"
+                    :options="[
+                        '1' => 'Active',
+                        '0' => 'Inactive'
+                    ]"
+                    :value="$course->is_active ? '1' : '0'"
+                    :placeholder="null"
+                    required
+                />
 
             </div>
 
