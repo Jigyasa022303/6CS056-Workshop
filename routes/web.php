@@ -1,47 +1,6 @@
-
-<?php
-
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\StudentController;
-use App\Http\Controllers\CourseController;
-
-// Public homepage
-Route::get('/', function () {
-    if (auth()->check()) {
-        return redirect()->route('courses.index');
-    }
-
-    return redirect()->route('login');
-});
-
-// Guest routes
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLogin'])
-        ->name('login');
-
-    Route::post('/login', [AuthController::class, 'login'])
-        ->name('login.submit');
-
-    Route::get('/register', [AuthController::class, 'showRegister'])
-        ->name('register');
-
-    Route::post('/register', [AuthController::class, 'register'])
-        ->name('register.submit');
-});
-
-// Protected routes
-Route::middleware('auth')->group(function () {
-
-    Route::post('/logout', [AuthController::class, 'logout'])
-        ->name('logout');
-
     // Students: both admin and normal users can view
     Route::get('/students', [StudentController::class, 'index'])
         ->name('students.index');
-
-    Route::get('/students/{student}', [StudentController::class, 'show'])
-        ->name('students.show');
 
     // Students: only admin can manage
     Route::middleware('admin')->group(function () {
@@ -61,6 +20,6 @@ Route::middleware('auth')->group(function () {
             ->name('students.destroy');
     });
 
-    // Courses
-    Route::resource('courses', CourseController::class);
-});
+    // Student details: both admin and normal users can view
+    Route::get('/students/{student}', [StudentController::class, 'show'])
+        ->name('students.show');
